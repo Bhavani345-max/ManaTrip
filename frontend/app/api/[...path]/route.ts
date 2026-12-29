@@ -3,22 +3,24 @@ import { NextRequest, NextResponse } from "next/server";
 // Only forward the endpoints used by the app. Keep FastAPI's docs internal.
 async function forward(request: NextRequest) {
   const path = request.nextUrl.pathname.slice("/api/".length);
-  const allowed =
-    request.method === "GET"
-      ? /^(health|trips\/\d+)$/
-      : /^(auth\/(login|logout)|trips(\/\d+\/(expenses|members(\/\d+\/entries)?|copy|unlock|key))?)$/;
+  const allowed = {
+    GET: /^(health|trips\/\d+)$/,
+    POST: /^(auth\/(login|logout)|trips(\/\d+\/(expenses|members(\/\d+\/entries)?|copy|unlock|key))?)$/,
+    PUT: /^trips\/\d+\/(allocations|expenses\/\d+)$/,
+    DELETE: /^trips\/\d+\/expenses\/\d+$/,
+  }[request.method];
   const localList =
     request.method === "GET" &&
     path === "trips" &&
     process.env.NODE_ENV === "development" &&
     !process.env.VERCEL &&
     !process.env.BACKEND_URL;
-  if (!localList && !allowed.test(path)) {
+  if (!localList && !allowed?.test(path)) {
     return Response.json({ detail: "Unknown API route." }, { status: 404 });
   }
 
   if (
-    request.method === "POST" &&
+    request.method !== "GET" &&
     (request.headers.get("sec-fetch-site") === "cross-site" ||
       request.headers.get("content-type")?.split(";")[0] !== "application/json")
   ) {
@@ -65,7 +67,9 @@ async function forward(request: NextRequest) {
           "X-Mana-Session": request.cookies.get("mana-session")?.value || "",
         },
         body:
-          request.method === "POST" && action !== "unlock" && action !== "key"
+          (request.method === "POST" || request.method === "PUT") &&
+          action !== "unlock" &&
+          action !== "key"
             ? await request.text()
             : undefined,
         cache: "no-store",
@@ -124,4 +128,4 @@ async function forward(request: NextRequest) {
   }
 }
 
-export { forward as GET, forward as POST };
+export { forward as GET, forward as POST, forward as PUT, forward as DELETE };

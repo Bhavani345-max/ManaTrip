@@ -185,10 +185,20 @@ export function Group({
   return (
     <section className="panel mt-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex gap-2 items-center">
-          <Users className="accent" size={22} />
-          Trip members <span className="count">{trip.members.length}</span>
-        </h2>
+        <div>
+          <h2 className="flex gap-2 items-center">
+            <Users className="accent" size={22} />
+            Trip members
+          </h2>
+          <p className="text-sm muted mt-1">
+            {trip.members.length}
+            {trip.planned_members ? " of " + trip.planned_members : ""}{" "}
+            {(trip.planned_members ?? trip.members.length) === 1
+              ? "member"
+              : "members"}{" "}
+            added
+          </p>
+        </div>
         <div className="flex gap-3 items-center flex-wrap">
           <button className="plain" onClick={reveal}>
             <KeyRound size={16} />
@@ -200,16 +210,9 @@ export function Group({
           </button>
         </div>
       </div>
-      {trip.planned_members && (
-        <p className="text-sm muted mt-2">
-          Planned group size: {trip.planned_members} · {trip.members.length}{" "}
-          {trip.members.length === 1 ? "profile" : "profiles"} added
-        </p>
-      )}
       {!trip.members.length ? (
-        <p className="muted text-sm mt-4">
-          Add one person at a time, then choose who paid for each expense. Save
-          your trip key before changing devices.
+        <p className="muted text-sm mt-2">
+          Save your trip key before changing devices.
         </p>
       ) : (
         <>

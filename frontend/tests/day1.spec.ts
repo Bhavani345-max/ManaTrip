@@ -89,13 +89,15 @@ test("Vizag Getaway survives refresh", async ({ page }) => {
   await page.getByRole("button", { name: "Create trip" }).click();
   await expect(page).toHaveURL(/\/trips\/\d+$/);
   const tripPath = new URL(page.url()).pathname;
-  await expect(page.getByText("No expenses yet.")).toBeVisible();
+  await expect(page.getByText("No expenses yet")).toBeVisible();
   await page.getByLabel("Expense name").fill("Train tickets");
-  await page.getByLabel("Category").selectOption("Transport");
+  await page
+    .getByRole("combobox", { name: "Category" })
+    .selectOption("Transport");
   await page.getByLabel("Amount").fill("300");
-  await page.getByRole("button", { name: "Add expense" }).click();
+  await page.getByRole("button", { name: "Save expense" }).click();
   await expect(page.getByRole("status")).toContainText("expense saved");
-  await expect(page.getByText("Spending by category")).toBeVisible();
+  await expect(page.locator(".plan")).toContainText("Transport₹300 spent");
   for (const reload of [false, true]) {
     if (reload) await page.reload();
     await expect(page.locator("dd")).toHaveText(["₹6,000", "₹300", "₹5,700"]);
@@ -127,9 +129,16 @@ test("mobile over budget", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("/trips/" + trip.id);
   await page.getByLabel("Expense name").fill("Lunch");
-  await page.getByLabel("Category").selectOption("Food");
+  await page.getByRole("combobox", { name: "Category" }).selectOption("Food");
   await page.getByLabel("Amount").fill("125.50");
-  await page.getByRole("button", { name: "Add expense" }).click();
+  await page.getByRole("button", { name: "Save expense" }).click();
+  await expect(page.getByText("₹25.50 over budget")).toBeVisible();
+  await expect(page.locator(".summary .h-full")).toHaveCSS(
+    "width",
+    await page
+      .locator(".summary .h-2")
+      .evaluate((el) => getComputedStyle(el).width),
+  );
   await expect(page.getByText("Over budget", { exact: true })).toBeVisible();
   await expect(page.locator("dd")).toHaveText(["₹100", "₹125.50", "₹25.50"]);
   expect(
@@ -164,7 +173,7 @@ test("sign-in, member count, logout and direct URL protection", async ({
   await page.waitForURL(/trips\/\d+$/);
   const path = new URL(page.url()).pathname;
   await page.reload();
-  await expect(page.getByText(/Planned group size: 4/)).toBeVisible();
+  await expect(page.getByText("0 of 4 members added")).toBeVisible();
   await page.getByRole("link", { name: "My trips" }).first().click();
   await expect(page.getByText("4 members planned")).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();

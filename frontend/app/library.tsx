@@ -7,6 +7,7 @@ import { money, type Trip } from "./api";
 type Summary = Omit<
   Trip,
   | "expenses"
+  | "allocations"
   | "members"
   | "members_spent_paise"
   | "unassigned_paise"

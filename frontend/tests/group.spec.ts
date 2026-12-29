@@ -58,12 +58,12 @@ for (const mobile of ["Pixel 7", "iPhone 13"]) {
         await page.getByLabel("Paid by").selectOption({ label: names[i % 4] });
         await page.getByLabel("Expense date").fill("2027-02-0" + ((i % 4) + 1));
         await page
-          .getByLabel("Category")
+          .getByRole("combobox", { name: "Category" })
           .selectOption(["Transport", "Food", "Transport", "Stay", "Food"][i]);
         await page
           .getByLabel("Amount")
           .fill(["300", "500", "200", "2000", "45.50"][i]);
-        await page.getByRole("button", { name: "Add expense" }).click();
+        await page.getByRole("button", { name: "Save expense" }).click();
         await page.locator("li").filter({ hasText: item }).waitFor();
       }
       await page.reload();

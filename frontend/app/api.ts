@@ -10,6 +10,7 @@ export type Member = {
   spent_paise: number;
 };
 export type Trip = {
+  allocations: Partial<Record<string, number>>;
   planned_members: number | null;
   members_given_paise: number;
   contributions: {
@@ -40,12 +41,16 @@ export type Trip = {
   }[];
 };
 
-export async function request(path: string, body?: object): Promise<Trip> {
+export async function request(
+  path: string,
+  body?: object,
+  method = body ? "POST" : "GET",
+): Promise<Trip> {
   const response = await fetch(
     "/api/trips" + path,
-    body
+    method !== "GET"
       ? {
-          method: "POST",
+          method,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
         }

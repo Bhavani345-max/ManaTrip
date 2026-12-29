@@ -15,8 +15,9 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from db import engine, get_session
-from models import Contribution, Expense, Member, Trip
-from schemas import Dashboard, ExpenseInput, MemberCreate, MemberEntry, MemberInput, MemberView, TripInput
+from models import CategoryBudget, Contribution, Expense, Member, Trip
+from schemas import (AllocationInput, Dashboard, ExpenseInput, MemberCreate,
+                     MemberEntry, MemberInput, MemberView, TripInput)
 
 app = FastAPI(title="ManaTrip Budget")
 app.include_router(auth_router)
@@ -70,6 +71,7 @@ def dashboard(trip: Trip, key: str) -> Dashboard:
         members.append(MemberView(id=member.id, spent_paise=totals[member.id],
                                   given_paise=given[member.id], **profile.model_dump()))
     return Dashboard(
+        allocations={a.category: a.amount_paise for a in trip.allocations},
         planned_members=trip.planned_members,
         private=bool(trip.key_digest),
         members=members,
@@ -108,6 +110,8 @@ def private_copy(trip_id: int, db: Database, response: Response) -> Dashboard:
     source = find_trip(trip_id, db, "")
     trip = Trip(name=source.name, start_date=source.start_date, planned_members=source.planned_members,
                 end_date=source.end_date, budget_paise=source.budget_paise)
+    trip.allocations = [CategoryBudget(category=a.category, amount_paise=a.amount_paise)
+                        for a in source.allocations]
     trip.expenses = [Expense(name=e.name, category=e.category,
                              amount_paise=e.amount_paise, spent_on=e.spent_on)
                      for e in source.expenses]
@@ -175,9 +179,20 @@ def add_entry(trip_id: int, member_id: int, data: MemberEntry, db: Database, key
     return dashboard(trip, key)
 
 
-@trips.post("/trips/{trip_id}/expenses", status_code=201)
-def add_expense(trip_id: int, data: ExpenseInput, db: Database, key: Key = "") -> Dashboard:
+@trips.put("/trips/{trip_id}/allocations")
+def set_allocations(trip_id: int, data: AllocationInput, db: Database, key: Key = "") -> Dashboard:
     trip = find_trip(trip_id, db, key)
+    # Serialize full replacements so simultaneous saves cannot combine two plans.
+    db.refresh(trip, with_for_update=True)
+    if sum(data.allocations.values()) > trip.budget_paise:
+        raise HTTPException(422, "Reduce category allocations to fit the trip budget.")
+    trip.allocations = [CategoryBudget(category=name, amount_paise=amount)
+                        for name, amount in data.allocations.items()]
+    db.commit()
+    return dashboard(trip, key)
+
+
+def validate_expense(trip: Trip, data: ExpenseInput):
     if data.member_id is not None and not any(m.id == data.member_id for m in trip.members):
         raise HTTPException(422, "Choose a member of this trip.")
     if data.spent_on is None:
@@ -185,7 +200,40 @@ def add_expense(trip_id: int, data: ExpenseInput, db: Database, key: Key = "") -
         data.spent_on = min(max(today, trip.start_date), trip.end_date)
     if not trip.start_date <= data.spent_on <= trip.end_date:
         raise HTTPException(422, "Choose a date within the trip.")
+
+
+@trips.post("/trips/{trip_id}/expenses", status_code=201)
+def add_expense(trip_id: int, data: ExpenseInput, db: Database, key: Key = "") -> Dashboard:
+    trip = find_trip(trip_id, db, key)
+    validate_expense(trip, data)
     db.add(Expense(trip_id=trip.id, **data.model_dump()))
+    db.commit()
+    return dashboard(trip, key)
+
+
+def find_expense(trip: Trip, expense_id: int) -> Expense:
+    for expense in trip.expenses:
+        if expense.id == expense_id:
+            return expense
+    raise HTTPException(404, "Expense not found on this trip.")
+
+
+@trips.put("/trips/{trip_id}/expenses/{expense_id}")
+def edit_expense(trip_id: int, expense_id: int, data: ExpenseInput,
+                 db: Database, key: Key = "") -> Dashboard:
+    trip = find_trip(trip_id, db, key)
+    expense = find_expense(trip, expense_id)
+    validate_expense(trip, data)
+    for field, value in data.model_dump().items():
+        setattr(expense, field, value)
+    db.commit()
+    return dashboard(trip, key)
+
+
+@trips.delete("/trips/{trip_id}/expenses/{expense_id}")
+def delete_expense(trip_id: int, expense_id: int, db: Database, key: Key = "") -> Dashboard:
+    trip = find_trip(trip_id, db, key)
+    db.delete(find_expense(trip, expense_id))
     db.commit()
     return dashboard(trip, key)
 

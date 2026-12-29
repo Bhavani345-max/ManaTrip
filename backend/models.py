@@ -43,6 +43,18 @@ class Trip(Base):
     members: Mapped[list["Member"]] = relationship(order_by="Member.id")
     contributions: Mapped[list["Contribution"]] = relationship(order_by="Contribution.id")
     expenses: Mapped[list["Expense"]] = relationship(order_by="Expense.id")
+    allocations: Mapped[list["CategoryBudget"]] = relationship(cascade="all, delete-orphan")
+
+
+class CategoryBudget(Base):
+    __tablename__ = "category_budgets"
+    __table_args__ = (
+        CheckConstraint("amount_paise > 0"),
+        CheckConstraint("category IN ('Transport', 'Stay', 'Food', 'Other')"),
+    )
+    trip_id: Mapped[int] = mapped_column(ForeignKey("trips.id"), primary_key=True)
+    category: Mapped[str] = mapped_column(primary_key=True)
+    amount_paise: Mapped[int] = mapped_column(BigInteger)
 
 
 class Member(Base):

@@ -85,7 +85,13 @@ class ExpenseView(ExpenseInput):
     trip_id: int
 
 
+class AllocationInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    allocations: dict[Category, Paise]
+
+
 class Dashboard(TripInput):
+    allocations: dict[Category, Paise]
     id: int
     private: bool
     members: list[MemberView]
