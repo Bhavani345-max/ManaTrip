@@ -1,5 +1,5 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowRight,
   Mail,
@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 export default function LoginForm({ destination }: { destination: string }) {
   const [busy, setBusy] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [error, setError] = useState("");
   const [visible, setVisible] = useState(false);
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -55,51 +57,53 @@ export default function LoginForm({ destination }: { destination: string }) {
       <div className="p-6 sm:p-10 lg:p-12 self-center">
         <h2 className="text-3xl mb-2">Sign in</h2>
         <p className="muted mb-7">Plan a trip or pick up where you left off.</p>
-        <form onSubmit={submit}>
-          <label>
-            Email address
-            <span className="field">
-              <Mail size={18} />
-              <input
-                required
-                type="email"
-                name="email"
-                autoComplete="username"
-                maxLength={254}
-                placeholder="you@example.com"
-              />
-            </span>
-          </label>
-          <div className="relative">
+        <form method="post" onSubmit={submit}>
+          <fieldset className="contents" disabled={!ready}>
             <label>
-              Password
+              Email address
               <span className="field">
-                <KeyRound size={18} />
+                <Mail size={18} />
                 <input
                   required
-                  type={visible ? "text" : "password"}
-                  name="password"
-                  autoComplete="current-password"
-                  maxLength={256}
-                  placeholder="Enter your password"
-                  className="pr-12"
+                  type="email"
+                  name="email"
+                  autoComplete="username"
+                  maxLength={254}
+                  placeholder="you@example.com"
                 />
               </span>
             </label>
-            <button
-              type="button"
-              className="reveal"
-              onClick={() => setVisible(!visible)}
-              aria-label={visible ? "Hide password" : "Show password"}
-            >
-              {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+            <div className="relative">
+              <label>
+                Password
+                <span className="field">
+                  <KeyRound size={18} />
+                  <input
+                    required
+                    type={visible ? "text" : "password"}
+                    name="password"
+                    autoComplete="current-password"
+                    maxLength={256}
+                    placeholder="Enter your password"
+                    className="pr-12"
+                  />
+                </span>
+              </label>
+              <button
+                type="button"
+                className="reveal"
+                onClick={() => setVisible(!visible)}
+                aria-label={visible ? "Hide password" : "Show password"}
+              >
+                {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+            {error && <p role="alert">{error}</p>}
+            <button disabled={busy}>
+              {busy ? "Signing in…" : "Sign in"}
+              <ArrowRight size={18} />
             </button>
-          </div>
-          {error && <p role="alert">{error}</p>}
-          <button disabled={busy}>
-            {busy ? "Signing in…" : "Sign in"}
-            <ArrowRight size={18} />
-          </button>
+          </fieldset>
         </form>
       </div>
     </section>

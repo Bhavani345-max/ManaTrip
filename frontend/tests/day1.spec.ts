@@ -6,6 +6,25 @@ test.use({
   baseURL: process.env.TEST_BASE_URL || "http://127.0.0.1:3001",
 });
 const api = "/api";
+test("forms cannot submit before JavaScript loads", async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+  try {
+    await page.goto("/login");
+    await expect(page.locator("form")).toHaveAttribute("method", "post");
+    await expect(page.getByRole("button", { name: "Sign in" })).toBeDisabled();
+    await signIn(page.request);
+    await page.goto("/");
+    await expect(page.locator("form")).toHaveAttribute("method", "post");
+    await expect(
+      page.getByRole("button", { name: "Create trip" }),
+    ).toBeDisabled();
+  } finally {
+    await page.context().close();
+  }
+});
 const data = {
   name: "Validation",
   start_date: "2027-01-12",
