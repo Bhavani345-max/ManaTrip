@@ -272,8 +272,8 @@ export default function Explorer() {
     [attempt, retry] = useState(0);
   const [road, setRoad] = useState<Road>(),
     [issue, setIssue] = useState("");
-  const start = results[0][0],
-    city = results[1][0],
+  const start = results[0][0]?.needsChoice ? undefined : results[0][0],
+    city = results[1][0]?.needsChoice ? undefined : results[1][0],
     end = spot || city;
   function reset() {
     setRoad(undefined);
@@ -368,14 +368,17 @@ export default function Explorer() {
                     <select
                       aria-label={title + " match"}
                       disabled={pending}
-                      value="0"
+                      value={results[i][0].needsChoice ? "" : "0"}
                       onChange={(e) => {
                         const item = results[i][+e.target.value];
                         reset();
                         setResults(
                           results.map((v, j) =>
                             j === i
-                              ? [item, ...v.filter((p) => p !== item)]
+                              ? [
+                                  { ...item, needsChoice: false },
+                                  ...v.filter((p) => p !== item),
+                                ]
                               : v,
                           ),
                         );
@@ -385,6 +388,11 @@ export default function Explorer() {
                         retry((n) => n + 1);
                       }}
                     >
+                      {results[i][0].needsChoice && (
+                        <option value="" disabled>
+                          Choose a suggested place
+                        </option>
+                      )}
                       {results[i].map((p, k) => (
                         <option key={k} value={k}>
                           {p.name}
@@ -423,7 +431,13 @@ export default function Explorer() {
             </button>
           </form>
           {error && <p role="alert">{error}</p>}
-          {spot && (
+          {results.some((list) => list[0]?.needsChoice) && (
+            <p role="status" className="mt-3 text-sm">
+              No exact match. Select a suggestion above or add the state and
+              country.
+            </p>
+          )}
+          {spot && city && (
             <div className="mt-3">
               <b>{spot.name}</b>{" "}
               <button className="action" onClick={() => focus()}>

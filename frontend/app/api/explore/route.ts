@@ -1,3 +1,4 @@
+import { locations } from "./locations";
 import { discover } from "./discover";
 import { signedIn } from "../../session";
 
@@ -84,84 +85,6 @@ function point(value: string) {
     Math.abs(lon) <= 180
   );
 }
-type Feature = {
-  geometry: { coordinates: number[] };
-  properties: Record<string, string>;
-};
-
-type City = {
-  name: string;
-  admin1?: string;
-  feature_code?: string;
-  country?: string;
-  latitude: number;
-  longitude: number;
-};
-const label = (...names: (string | undefined)[]) =>
-  [...new Set(names.filter(Boolean))].join(", ");
-async function locations(q: string) {
-  const query = encodeURIComponent(q);
-  const options = {
-    signal: AbortSignal.timeout(4500),
-    next: { revalidate: 86400 },
-  };
-  const data = await json(
-    "https://geocoding-api.open-meteo.com/v1/search?count=6&name=" + query,
-    options,
-  ).catch(() => null);
-  const cities = ((data?.results ?? []) as City[])
-    .map((c) => ({
-      regional: /^(ADM[12]|PCL.*|RGN)$/.test(c.feature_code || ""),
-      lat: c.latitude,
-      lon: c.longitude,
-      name: label(c.name, c.admin1, c.country),
-    }))
-    .filter(
-      (p, i, list) => list.findIndex((other) => other.name === p.name) === i,
-    );
-  if (cities[0]?.name.split(",")[0].toLowerCase() === q.toLowerCase())
-    return cities;
-  try {
-    const places = await photon(query);
-    return places.length ? places : cities;
-  } catch (e) {
-    if (data) return cities;
-    throw e;
-  }
-}
-async function photon(query: string) {
-  const regions = new Set([
-    "state",
-    "country",
-    "region",
-    "county",
-    "province",
-    "district",
-    "island",
-  ]);
-  const { features } = await json(
-    "https://photon.komoot.io/api/?limit=6&q=" + query,
-    { signal: AbortSignal.timeout(5500), next: { revalidate: 86400 } },
-  );
-  return (features as Feature[])
-    .map(
-      ({
-        properties: s,
-        geometry: {
-          coordinates: [lon, lat],
-        },
-      }) => ({
-        lat,
-        lon,
-        regional: regions.has(s.type) || regions.has(s.osm_value),
-        name: label(s.name, s.city, s.state, s.country),
-      }),
-    )
-    .filter(
-      (p, i, list) =>
-        p.name && list.findIndex((other) => other.name === p.name) === i,
-    );
-}
 async function directions(from: string, to: string) {
   const xy = (s: string) => s.split(",").reverse().join(",");
   const path =
@@ -213,7 +136,7 @@ export async function GET(request: Request) {
       return reply({ error: "Sign in again to explore." }, 401);
     if (q && q.length <= 120) {
       error = "Place search is offline. Enter latitude, longitude instead.";
-      return reply(await locations(q));
+      return reply(await locations(q, json));
     }
     if (point(to) && !from && interest.length <= 180) {
       error = "Nearby sights could not be loaded. Try again shortly.";

@@ -3,6 +3,7 @@
   lon: number;
   name: string;
   regional?: boolean;
+  needsChoice?: boolean;
   group?: string;
   source?: string;
   description?: string;
