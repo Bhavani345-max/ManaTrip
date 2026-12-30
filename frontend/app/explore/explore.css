@@ -1,41 +1,279 @@
-﻿.explorer .choice {
-  width: 100%;
+﻿.explorer .journey,
+.explorer .details {
+  display: grid;
+  grid-template-columns: minmax(340px, 38%) 1fr;
+  gap: 20px;
+}
+.explorer .details {
+  margin-top: 20px;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+}
+.explorer .panel,
+.mapBox {
+  border-radius: 22px;
+  box-shadow: 0 6px 22px #10373907;
+}
+.explorer .routeBox {
+  padding: 24px;
+}
+.routeBox form {
+  gap: 16px;
+}
+.locations {
+  display: grid;
+  gap: 14px;
+  position: relative;
+}
+.location {
+  min-width: 0;
+}
+.location label {
+  position: relative;
   background: var(--paper);
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 42px 10px 48px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.location label:focus-within {
+  outline: 2px solid var(--accent);
+}
+.location input {
+  height: 28px;
+  background: transparent;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  margin: 0;
   color: var(--ink);
-  padding: 10px 12px;
-  text-align: left;
-  justify-content: space-between;
-  margin-top: 6px;
+  font-weight: 600;
+  border-radius: 0;
+}
+.location input::placeholder {
   font-size: 14px;
+  font-weight: 400;
 }
-.explorer .choice:hover {
-  outline: 1px solid var(--accent);
+.location select {
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  font-size: 12px;
+  padding: 0 2px;
+  height: 24px;
+  margin: 2px 0 0;
 }
-.explorer button.action {
-  background: none;
-  min-height: 32px;
-}
-.explorer .pin {
+.letter,
+.explorer .pin,
+.spotRow button span {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #08635d;
+  width: 24px;
+  height: 24px;
+  background: #086e64;
   color: white;
-  border: 2px solid white;
-  font: bold 14px system-ui;
-  box-shadow: 0 2px 7px #0005;
+  font-weight: 700;
 }
-.explorer .pin.sight {
-  background: #a54718;
+.letter {
+  position: absolute;
+  left: 13px;
+  top: 22px;
 }
-.explorer .leaflet-container {
+.location:nth-child(2) .letter,
+.explorer .pin.B {
+  background: #bb512a;
+}
+.explorer .swap,
+.explorer .locate,
+.layers {
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 2px 9px #14313420;
+  border: 1px solid var(--line);
+  position: absolute;
+  z-index: 1;
+}
+.explorer .swap,
+.explorer .locate {
+  width: 38px;
+  min-height: 38px;
+}
+.explorer .swap {
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 50%;
+}
+.explorer .swap:hover,
+.explorer .locate:hover {
+  background: var(--paper);
+  color: var(--accent);
+}
+.metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.metrics span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.metrics strong {
+  display: block;
+  letter-spacing: -0.04em;
+  font-size: clamp(20px, 2vw, 24px);
+  margin-top: 4px;
+}
+.metrics > div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 16px;
+}
+.explorer button.action,
+.spotRow button {
+  background: none;
+  color: var(--accent);
+  min-height: 32px;
+}
+.mapBox {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+.canvas {
+  position: relative;
+  isolation: isolate;
+  min-height: 330px;
+  flex: 1;
+  background: #d7e5e4;
+}
+.canvas .leaflet-container {
+  position: absolute;
   color: #222;
 }
-@media (max-width: 1023px) {
-  .explorer > div.grid > div:first-child {
-    display: contents;
+.explorer .pin {
+  border: 2px solid white;
+  box-shadow: 0 2px 8px #0005;
+  font-size: 14px;
+}
+.layers {
+  display: flex;
+  top: 14px;
+  left: 14px;
+  border-radius: 14px;
+  padding: 4px;
+}
+.explorer .layers button {
+  min-height: 32px;
+  font-size: 13px;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: 10px;
+}
+.layers button[aria-pressed="false"] {
+  background: transparent;
+  color: var(--muted);
+}
+.explorer .locate {
+  right: 14px;
+  top: 14px;
+}
+.tileError {
+  position: absolute;
+  top: 70px;
+  left: 12px;
+  font-size: 13px;
+  padding: 8px;
+  background: var(--panel);
+}
+.mapFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 12px 18px;
+}
+.mapFoot small,
+.spotRow small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.mapFoot strong {
+  font-size: 14px;
+}
+.mapFoot .action {
+  gap: 4px;
+}
+.spotSearch {
+  position: relative;
+  margin: 12px 0;
+}
+.spotSearch svg {
+  position: absolute;
+  top: 15px;
+  left: 14px;
+  color: var(--muted);
+}
+.spotSearch input {
+  padding-left: 40px;
+  margin: 0;
+}
+.spotRow {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  gap: 10px;
+}
+.spotRow button {
+  padding: 14px 0;
+  flex: 1;
+  justify-content: flex-start;
+  text-align: left;
+  color: var(--ink);
+  font-size: 14px;
+}
+.spotRow button:hover {
+  background: var(--paper);
+}
+.spotRow button span {
+  flex-shrink: 0;
+  font-size: 12px;
+}
+.spotRow small {
+  font-weight: 400;
+}
+@media (max-width: 850px) {
+  .explorer .journey,
+  .explorer .details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
-  .explorer > div.grid > div:first-child > section:nth-child(2) {
-    order: 3;
+  .explorer .panel {
+    padding: 18px;
+  }
+  .canvas {
+    min-height: 300px;
+  }
+  .mapFoot {
+    padding: 10px 12px;
+  }
+  .mapFoot strong,
+  .mapFoot .action {
+    font-size: 12px;
+  }
+  .mapFoot small {
+    font-size: 10px;
   }
 }

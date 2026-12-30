@@ -37,9 +37,17 @@ The website keeps this token in an HttpOnly cookie.
 
 ## Explore
 
-After signing in, open `/explore`. Search for a destination, select a result,
-then choose a nearby sight and a starting point. Photon handles place searches,
-OpenStreetMap supplies map tiles, and OSRM estimates road distance and drive time.
+After signing in, open `/explore`. Enter From and To, then search once.
+Leave From empty to browse a destination. The first match is selected
+automatically. Use the dropdowns to change it or enter latitude, longitude
+directly. Open-Meteo and Photon supply place matches. OSRM provides road
+distance and travel time, with a second routing server for outages. When
+neither returns a route, the straight-line distance excludes road detours.
+
+Switch between OpenStreetMap and Esri World Imagery. Click the map or
+an endpoint to inspect coordinates, then open Google Street View in a new
+tab where coverage exists. Filter nearby sights by name or type and select
+one to route to that landmark.
 The transit and driving links open Google Maps. Bus and car costs use editable
 sample rates and assume four travellers per car. Check current fares and service
 before relying on the comparison.
