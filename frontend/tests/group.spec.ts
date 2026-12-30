@@ -13,7 +13,7 @@ for (const mobile of ["Pixel 7", "iPhone 13"]) {
       const page = await context.newPage();
       await signIn(page.request);
       page.setDefaultTimeout(18000);
-      await page.goto("/");
+      await page.goto("/new");
       await page.getByLabel("Trip name").fill("Coastal crew");
       await page.getByLabel("Start date").fill("2027-02-01");
       await page.getByLabel("End date").fill("2027-02-04");

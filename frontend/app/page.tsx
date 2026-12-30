@@ -1,7 +1,6 @@
-import { requireSession } from "./session";
-import Planner from "./planner";
-
+﻿import { requireSession } from "./session";
+import Overview from "./overview";
 export default async function Home() {
   await requireSession("/");
-  return <Planner />;
+  return <Overview />;
 }

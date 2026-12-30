@@ -54,7 +54,7 @@ export default function Dashboard() {
     return (
       <section className="panel">
         <p role="alert">{failure}</p>
-        <Link className="underline" href="/">
+        <Link className="underline" href="/trips">
           Back to my trips
         </Link>
       </section>
@@ -75,12 +75,12 @@ export default function Dashboard() {
   return (
     <div className="dashboard" key={id}>
       <div className="flex items-center justify-between mb-4">
-        <Link href="/#trips" className="action">
+        <Link href="/trips" className="action">
           <ArrowLeft size={17} /> My trips
         </Link>
 
-        <Link className="action" href="/">
-          <Plus size={17} /> New trip
+        <Link className="action" href={"/analytics?trip=" + id}>
+          View analytics
         </Link>
       </div>
       <section className="summary">
@@ -133,6 +133,11 @@ export default function Dashboard() {
           )}
         </div>
       </section>
+      <div className="flex gap-4 justify-end mt-3">
+        <Link className="action" href={"/reports?trip=" + id}>
+          Reports & sharing
+        </Link>
+      </div>
       <Budgets trip={trip} update={saved} />
       <Group trip={trip} defaultDate={defaultDate} update={saved} />
       <Expenses

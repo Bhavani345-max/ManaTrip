@@ -1,0 +1,244 @@
+﻿.reviewHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.reviewHead label {
+  width: min(100%, 340px);
+}
+.insights,
+.report {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.totals,
+.chartPair {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 24px 0;
+}
+.totals > div {
+  border-left: 3px solid #21a78d;
+  padding-left: 14px;
+}
+.totals > div:nth-child(2) {
+  border-color: #eeac54;
+}
+.totals > div:last-child {
+  border-color: #6684ce;
+}
+.totals small {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.totals b {
+  font-size: clamp(20px, 2vw, 30px);
+  letter-spacing: -0.04em;
+}
+.advice {
+  display: flex;
+  border-radius: 14px;
+  gap: 12px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+  padding: 16px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.advice svg {
+  color: var(--accent);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.chartPair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  gap: 20px;
+}
+.insights .ring {
+  width: 166px;
+  height: 166px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin: 22px auto;
+  padding: 21px;
+  box-shadow: none;
+}
+.ring > div {
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+  height: 100%;
+  background: var(--panel);
+}
+.ring b {
+  font-size: 26px;
+  letter-spacing: -1px;
+}
+.ring small {
+  color: var(--muted);
+}
+.insights .legend {
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 12px;
+  color: var(--ink);
+  font-size: 14px;
+  min-height: 40px;
+  background: transparent;
+  width: 100%;
+}
+.insights .legend:hover,
+.insights .legend[aria-pressed="true"] {
+  background: var(--paper);
+}
+.insights .legend[aria-pressed="true"] {
+  outline: 1px solid var(--accent);
+}
+.legend i {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-radius: 4px;
+}
+.bars {
+  max-height: 360px;
+  overflow-y: auto;
+}
+.bars > div {
+  margin-top: 22px;
+}
+.bars .track {
+  height: 10px;
+}
+.report h3 {
+  font-weight: 700;
+  margin-top: 24px;
+}
+.report table {
+  width: 100%;
+  table-layout: fixed;
+  margin-top: 10px;
+  font-size: 14px;
+  text-align: left;
+}
+.report th,
+.report td {
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--line);
+}
+.report th {
+  color: var(--muted);
+  background: var(--paper);
+}
+.report th:last-child,
+.report td:last-child {
+  text-align: right;
+}
+.report button {
+  padding: 0 18px;
+  font-size: 14px;
+}
+.demoTabs {
+  display: flex;
+  gap: 6px;
+  margin: 22px 0;
+  flex-wrap: wrap;
+}
+.demoTabs button {
+  font-size: 14px;
+  padding: 0 16px;
+  min-height: 40px;
+}
+.demoTabs button[aria-pressed="false"] {
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+@media screen and (max-width: 740px) {
+  .chartPair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .totals {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .totals > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-left: 8px;
+  }
+  .totals small {
+    margin: 0;
+  }
+  .report table {
+    font-size: 12px;
+  }
+  .demoTabs button {
+    font-size: 12px;
+    padding: 0 9px;
+  }
+}
+@media print {
+  .report table {
+    font-size: 12px;
+  }
+  .report th,
+  .report td {
+    padding: 5px;
+  }
+  .report h3 {
+    margin-top: 14px;
+  }
+  .report .totals {
+    margin: 12px 0;
+  }
+  body:has(.report) :is(header, aside, .noPrint, dialog) {
+    display: none !important;
+  }
+  body:has(.report),
+  body:has(.report) .report {
+    --panel: white;
+    --paper: white;
+    --ink: black;
+    --muted: #345;
+    --accent: #14594d;
+    --line: #ccc;
+    background: white;
+    color: black;
+    color-scheme: light;
+  }
+  body:has(.report) .workBody {
+    margin: 0;
+  }
+  body:has(.report) main.wrap,
+  .report article {
+    padding: 0;
+    border: none;
+    box-shadow: none;
+    max-width: none;
+  }
+  .report {
+    display: block;
+  }
+  .report tr {
+    break-inside: avoid;
+  }
+  .report h3 {
+    break-after: avoid;
+  }
+}

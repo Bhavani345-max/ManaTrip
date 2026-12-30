@@ -1,10 +1,10 @@
-"use client";
+﻿"use client";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, MapPin, Compass } from "lucide-react";
 import Link from "next/link";
 import { money, type Trip } from "./api";
 
-type Summary = Omit<
+export type Summary = Omit<
   Trip,
   | "expenses"
   | "allocations"
@@ -62,8 +62,9 @@ export function date(value: string) {
   });
 }
 
-export function Library() {
+export function useTrips() {
   const [trips, setTrips] = useState<Summary[]>([]);
+  const [ready, setReady] = useState(false);
   const [local, setLocal] = useState(false);
   useEffect(() => {
     let current = true;
@@ -75,6 +76,7 @@ export function Library() {
             const data = await response.json();
             if (current) {
               setTrips([...saved().filter((t) => t.private), ...data]);
+              setReady(true);
               setLocal(true);
             }
             return;
@@ -84,6 +86,7 @@ export function Library() {
         }
       }
       if (current) {
+        setReady(true);
         setLocal(false);
         setTrips(saved());
       }
@@ -95,17 +98,44 @@ export function Library() {
       window.removeEventListener("storage", update);
     };
   }, []);
+  return { trips, local, ready };
+}
+export function TripsPage() {
+  const history = useTrips();
+  return <Library history={history} />;
+}
+export function Library({
+  limit,
+  history,
+}: {
+  limit?: number;
+  history: ReturnType<typeof useTrips>;
+}) {
+  const { trips, local } = history;
   return (
-    <section id="trips" className="mt-9 scroll-mt-6">
-      <h2>My trips</h2>
-      <p className="muted text-sm mt-1 mb-5">
-        {local
-          ? "Private trips opened here and older trips from your local database."
-          : "Trips opened in this browser, with their last viewed balances."}
-      </p>
+    <section id="trips" className={limit ? "mt-7 scroll-mt-6" : ""}>
+      {limit ? (
+        <div className="flex justify-between">
+          <h2>Recent trips</h2>
+          <Link href="/trips" className="action">
+            View all <ArrowUpRight size={16} />
+          </Link>
+        </div>
+      ) : (
+        <h1>My trips</h1>
+      )}
+      {limit ? (
+        <div className="h-4" />
+      ) : (
+        <p className="muted text-sm mt-1 mb-5">
+          {local
+            ? "Private trips opened here and older trips from your local database."
+            : "Trips opened in this browser, with their last viewed balances."}
+        </p>
+      )}
       {trips.length ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {trips.map((t) => (
+        <div className="tripGrid grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {trips.slice(0, limit).map((t) => (
             <Link
               className="panel trip-card"
               key={t.id}
@@ -149,7 +179,12 @@ export function Library() {
       ) : (
         <div className="empty">
           <Compass size={22} />
-          Create a trip or open a saved trip link to see it here.
+          <span>
+            <Link className="action" href="/new">
+              Create a trip
+            </Link>{" "}
+            or open a saved trip link to see it here.
+          </span>
         </div>
       )}
     </section>

@@ -16,7 +16,7 @@ test("forms cannot submit before JavaScript loads", async ({
     await expect(page.locator("form")).toHaveAttribute("method", "post");
     await expect(page.getByRole("button", { name: "Sign in" })).toBeDisabled();
     await signIn(page.request);
-    await page.goto("/");
+    await page.goto("/new");
     await expect(page.locator("form")).toHaveAttribute("method", "post");
     await expect(
       page.getByRole("button", { name: "Create trip" }),
@@ -81,7 +81,7 @@ test("health, invalid input and missing trips", async ({ request }) => {
 
 test("Vizag Getaway survives refresh", async ({ page }) => {
   await signIn(page.request);
-  await page.goto("/");
+  await page.goto("/new");
   await page.getByLabel("Trip name").fill("Vizag Getaway");
   await page.getByLabel("Start date").fill(data.start_date);
   await page.getByLabel("End date").fill(data.end_date);
@@ -164,6 +164,7 @@ test("sign-in, member count, logout and direct URL protection", async ({
     .getByLabel("Password", { exact: true })
     .fill(credentials().password);
   await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("link", { name: "New trip", exact: true }).click();
   await page.getByLabel("Trip name").fill("Four friends");
   await page.getByLabel("Number of members").fill("4");
   await page.getByLabel("Total budget").fill("6000");
@@ -176,6 +177,7 @@ test("sign-in, member count, logout and direct URL protection", async ({
   await expect(page.getByText("0 of 4 members added")).toBeVisible();
   await page.getByRole("link", { name: "My trips" }).first().click();
   await expect(page.getByText("4 members planned")).toBeVisible();
+  await page.getByRole("button", { name: "Open menu" }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login$/);
   expect((await page.request.get("/api" + path)).status()).toBe(401);

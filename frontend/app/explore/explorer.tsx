@@ -247,7 +247,8 @@ export default function Explorer() {
     return () => c.abort();
   }, [start, end, attempt]);
   function focus(p?: Place) {
-    document.querySelector(".journey")?.scrollIntoView({ block: "start" });
+    if (window.matchMedia("(max-width:850px)").matches)
+      document.querySelector(".mapBox")?.scrollIntoView({ block: "center" });
     setSpot(p);
     setRoad(undefined);
     setIssue("");
@@ -409,10 +410,10 @@ export default function Explorer() {
           </div>
         </section>
         <TravelMap start={start} end={end} road={road} />
+        {city && <Sights key={coords(city)} city={city} choose={focus} />}
       </div>
       {city ? (
         <div className="details">
-          <Sights key={coords(city)} city={city} choose={focus} />
           {road && start && end && (
             <Costs
               key={coords(start) + ":" + coords(end)}

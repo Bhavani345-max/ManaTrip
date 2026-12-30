@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowRight,
@@ -6,7 +7,7 @@ import {
   KeyRound,
   Eye,
   EyeOff,
-  BusFront,
+  Compass,
 } from "lucide-react";
 export default function LoginForm({ destination }: { destination: string }) {
   const [busy, setBusy] = useState(false);
@@ -48,7 +49,7 @@ export default function LoginForm({ destination }: { destination: string }) {
     <section className="hero login">
       <div className="poster">
         <p className="eyebrow">
-          <BusFront size={17} />
+          <Compass size={17} />
           ManaTrip Budget
         </p>
         <h1>Welcome back</h1>
@@ -105,6 +106,9 @@ export default function LoginForm({ destination }: { destination: string }) {
             </button>
           </fieldset>
         </form>
+        <Link className="demoLink" href="/demo">
+          Try the interactive demo <ArrowRight size={17} />
+        </Link>
       </div>
     </section>
   );

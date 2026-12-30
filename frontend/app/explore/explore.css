@@ -277,3 +277,27 @@
     font-size: 10px;
   }
 }
+.explorer .details {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 851px) {
+  .explorer .journey:has(.sights) {
+    grid-template-columns: minmax(354px, 40%) minmax(0, 1fr);
+    align-items: start;
+  }
+  .explorer .journey:has(.sights) .mapBox {
+    grid-area: 1 / 2 / 3 / 3;
+    position: sticky;
+    top: 20px;
+    height: clamp(460px, 80vh, 830px);
+  }
+  .explorer .journey .sights {
+    grid-column: 1;
+    min-width: 0;
+    padding: 20px;
+    overflow-wrap: anywhere;
+  }
+  .explorer .spotSearch input {
+    font-size: 14px;
+  }
+}

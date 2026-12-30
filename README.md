@@ -1,4 +1,22 @@
-# ManaTrip Budget · Day 1
+# ManaTrip Budget
+
+## Workspace
+
+Sign in to open the dashboard at `/`. The desktop sidebar and the mobile
+menu link to My trips, Create trip, Explore, Analytics and Reports. Dashboard
+totals use the last balances seen on this browser. Open a trip to refresh it.
+Analytics and Reports request the selected trip from the backend and respect
+its existing access key. The daily allowance divides the remaining budget
+across the remaining calendar days, including today during an active trip.
+
+Choose **Try the interactive demo** at sign-in or visit `/demo` directly.
+The sample Goa trip lives in memory and resets on refresh. Its map loads
+external tiles. No sample edits are saved to the trip service.
+
+Reports can be printed to PDF or downloaded as an Excel workbook.
+Member totals use numbered labels. Check trip and expense names for
+personal information before sharing. The WhatsApp preview contains just
+the trip name, dates and budget totals. Sending is left to the user.
 
 Use PowerShell with Docker Desktop (Linux containers), Python 3.12 and Node.js 24. Only PostgreSQL runs in Docker. Ports 5434, 8000 and 3000 were busy, so this project uses 5435, 8001 and 3001.
 
