@@ -35,6 +35,23 @@ with the hosted connection for production. Never save the password in Git.
 FastAPI accepts a session token in `X-Mana-Session` from `POST /auth/login`.
 The website keeps this token in an HttpOnly cookie.
 
+## Explore
+
+After signing in, open `/explore`. Search for a destination, select a result,
+then choose a nearby sight and a starting point. Photon handles place searches,
+OpenStreetMap supplies map tiles, and OSRM estimates road distance and drive time.
+The transit and driving links open Google Maps. Bus and car costs use editable
+sample rates and assume four travellers per car. Check current fares and service
+before relying on the comparison.
+
+Nearby sights come from English Wikipedia geosearch. Local ordering uses
+keyword matches and article length as a rough proxy for prominence. To enable
+preference ranking, set `NVIDIA_API_KEY` in `frontend/.env.local` and restart
+Next.js. For deployment, set it in the frontend service environment.
+Submitting interests sends those preferences and candidate titles and descriptions
+to NVIDIA Nemotron 3.5 Rerank 1B when configured. Local ranking remains available
+if the model times out. Public map and search services have usage limits.
+
 ## Group trips
 
 Number of members is the planned headcount including yourself. It does not

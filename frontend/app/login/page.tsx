@@ -9,7 +9,10 @@ export default async function Login({
 }) {
   const target = (await searchParams).next;
   const destination =
-    typeof target === "string" && /^\/trips\/\d+$/.test(target) ? target : "/";
+    typeof target === "string" &&
+    (target === "/explore" || /^\/trips\/\d+$/.test(target))
+      ? target
+      : "/";
   if (await signedIn()) redirect(destination);
   return <LoginForm destination={destination} />;
 }

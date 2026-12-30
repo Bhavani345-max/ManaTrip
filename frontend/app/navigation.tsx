@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, Map } from "lucide-react";
+import { LogOut, Map, Compass } from "lucide-react";
 import { Theme } from "./theme";
 import { useEffect, useState } from "react";
 
@@ -31,6 +31,12 @@ export default function Navigation() {
   }
   return (
     <div className="flex gap-2 sm:gap-5 items-center">
+      {!login && (
+        <Link href="/explore" className="action" aria-label="Explore">
+          <Compass size={18} />
+          <span className="hidden sm:inline">Explore</span>
+        </Link>
+      )}
       {!login && (
         <Link href="/#trips" className="action" aria-label="My trips">
           <Map size={18} />

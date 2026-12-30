@@ -1,0 +1,41 @@
+﻿.explorer .choice {
+  width: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 10px 12px;
+  text-align: left;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 14px;
+}
+.explorer .choice:hover {
+  outline: 1px solid var(--accent);
+}
+.explorer button.action {
+  background: none;
+  min-height: 32px;
+}
+.explorer .pin {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #08635d;
+  color: white;
+  border: 2px solid white;
+  font: bold 14px system-ui;
+  box-shadow: 0 2px 7px #0005;
+}
+.explorer .pin.sight {
+  background: #a54718;
+}
+.explorer .leaflet-container {
+  color: #222;
+}
+@media (max-width: 1023px) {
+  .explorer > div.grid > div:first-child {
+    display: contents;
+  }
+  .explorer > div.grid > div:first-child > section:nth-child(2) {
+    order: 3;
+  }
+}
