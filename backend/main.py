@@ -19,7 +19,7 @@ from models import CategoryBudget, Contribution, Expense, Member, Trip
 from schemas import (AllocationInput, Dashboard, ExpenseInput, MemberCreate,
                      MemberEntry, MemberInput, MemberView, TripInput)
 
-app = FastAPI(title="ManaTrip Budget")
+app = FastAPI(title="ManaTrip")
 app.include_router(auth_router)
 trips = APIRouter(dependencies=[Depends(require_session)])
 app.add_middleware(

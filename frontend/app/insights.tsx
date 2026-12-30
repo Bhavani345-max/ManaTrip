@@ -200,7 +200,7 @@ async function excel(t: Trip) {
       sheet: "Trip",
       columns,
       data: [
-        head("ManaTrip Budget", t.name),
+        head("ManaTrip", t.name),
         ["Start", t.start_date],
         ["End", t.end_date],
         ["Budget (INR)", cash(t.budget_paise)],

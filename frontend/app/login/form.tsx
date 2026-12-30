@@ -50,10 +50,10 @@ export default function LoginForm({ destination }: { destination: string }) {
       <div className="poster">
         <p className="eyebrow">
           <Compass size={17} />
-          ManaTrip Budget
+          ManaTrip
         </p>
         <h1>Welcome back</h1>
-        <p className="mt-3">Your next trip starts here.</p>
+        <p className="mt-3">Plan together. Travel smarter.</p>
       </div>
       <div className="p-6 sm:p-10 lg:p-12 self-center">
         <h2 className="text-3xl mb-2">Sign in</h2>

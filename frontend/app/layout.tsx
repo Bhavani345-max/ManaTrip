@@ -1,8 +1,9 @@
 import "./globals.css";
 import Navigation from "./navigation";
 export const metadata = {
-  title: "ManaTrip Budget",
-  description: "Plan your trip and keep track of every rupee.",
+  title: "ManaTrip",
+  description:
+    "Discover destinations, plan routes and track group expenses with ManaTrip.",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

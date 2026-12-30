@@ -1,4 +1,4 @@
-# ManaTrip Budget
+# ManaTrip
 
 ## Workspace
 
@@ -25,7 +25,7 @@ Use PowerShell with Docker Desktop (Linux containers), Python 3.12 and Node.js 2
 Open PowerShell and run
 
 ```powershell
-Set-Location "$HOME\Documents\Manatrip Budget"
+Set-Location "$HOME\Documents\ManaTrip"
 .\start.ps1
 ```
 
@@ -116,7 +116,7 @@ an expense date are labelled unknown. FastAPI clients must retain the
 Start Docker Desktop first. The setup below generates a local password only if `database/.env` is missing. Keep that file private and reuse it with the same volume.
 
 ```powershell
-Set-Location "$HOME\Documents\Manatrip Budget\database"
+Set-Location "$HOME\Documents\ManaTrip\database"
 if (!(Test-Path .env)) {
     (Get-Content .env.example) -replace 'replace_with_local_password', ([guid]::NewGuid().ToString('N')) | Set-Content -Encoding ascii .env
 }
@@ -136,12 +136,12 @@ Check [database health](http://127.0.0.1:8001/health) or try the endpoints in [F
 ## Terminal 2 — Next.js
 
 ```powershell
-Set-Location "$HOME\Documents\Manatrip Budget\frontend"
+Set-Location "$HOME\Documents\ManaTrip\frontend"
 npm.cmd ci
 npm.cmd run dev
 ```
 
-Open [ManaTrip Budget](http://127.0.0.1:3001). Bookmark the trip URL after saving. Each refresh loads the trip and its expenses from PostgreSQL.
+Open [ManaTrip](http://127.0.0.1:3001). Bookmark the trip URL after saving. Each refresh loads the trip and its expenses from PostgreSQL.
 
 ## Checks and shutdown
 
@@ -149,7 +149,7 @@ With both servers running and Chrome installed, run these in a third terminal.
 Tests create sample trips. Install the WebKit test browser once.
 
 ```powershell
-Set-Location "$HOME\Documents\Manatrip Budget\frontend"
+Set-Location "$HOME\Documents\ManaTrip\frontend"
 npx.cmd playwright install webkit
 npm.cmd run check
 $env:TEST_EMAIL = Read-Host 'Test account email'
@@ -167,7 +167,7 @@ npm.cmd run build
 Use Ctrl+C in each server terminal. To stop PostgreSQL while keeping the named volume, run
 
 ```powershell
-Set-Location "$HOME\Documents\Manatrip Budget\database"
+Set-Location "$HOME\Documents\ManaTrip\database"
 docker compose stop
 ```
 
@@ -187,7 +187,7 @@ credentials out of Git. Before first use, apply migrations from the backend fold
 in a separate PowerShell terminal with the hosted database's direct connection string.
 
 ```powershell
-Set-Location "$HOME\Documents\Manatrip Budget\backend"
+Set-Location "$HOME\Documents\ManaTrip\backend"
 $secret = Read-Host "Direct database URL" -AsSecureString
 try {
     if (!$secret.Length) { throw "A database URL is required" }

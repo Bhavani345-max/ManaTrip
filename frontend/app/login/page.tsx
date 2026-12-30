@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { signedIn } from "../session";
 import LoginForm from "./form";
-export const metadata = { title: "Sign in · ManaTrip Budget" };
+export const metadata = { title: "Sign in · ManaTrip" };
 export default async function Login({
   searchParams,
 }: {
