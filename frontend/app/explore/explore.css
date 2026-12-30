@@ -301,3 +301,36 @@
     font-size: 14px;
   }
 }
+.sights .range,
+.sights .filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+  font-size: 13px;
+}
+.sights .range {
+  justify-content: space-between;
+}
+.sights .range select {
+  width: auto;
+  font-size: 13px;
+  margin: 0;
+  height: 36px;
+  padding: 4px 9px;
+}
+.sights .filters button {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 18px;
+  padding: 0 11px;
+  min-height: 34px;
+  font-size: 12px;
+}
+.sights .filters button[aria-pressed="true"],
+.sights .filters button:hover {
+  background: #08776b;
+  color: white;
+}

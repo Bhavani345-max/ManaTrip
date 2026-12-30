@@ -1,9 +1,12 @@
-﻿import { signedIn } from "../../session";
+import { discover } from "./discover";
+import { signedIn } from "../../session";
 
 async function json(url: string, options: RequestInit = {}) {
   const response = await fetch(url, {
     signal: AbortSignal.timeout(10000),
-    headers: { "User-Agent": "ManaTripBudget/1.0 (travel planner)" },
+    headers: {
+      "User-Agent": "ManaTripBudget/1.0 (https://manatrip-budget.vercel.app)",
+    },
     redirect: "error",
     ...options,
   });
@@ -13,65 +16,20 @@ async function json(url: string, options: RequestInit = {}) {
   }
   return response.json();
 }
-type Article = {
-  title: string;
-  pageid: number;
-  description?: string;
-  length: number;
-  coordinates?: { lat: number; lon: number }[];
-};
-const sight =
-  /\b(ghats?|monument|fort|castle|temple|shrine|mosque|church|cathedral|museum|palace|garden|gardens|park|lake|waterfall|falls|beach|memorial|heritage|market|bazaar|landmark|gallery|zoo|aquarium|viewpoint|tomb|ruins|archaeological|tourist attraction|monastery|tower|sanctuary|caves?|basilica|mausoleum|stepwell|gurdwara|masjid)\b/i;
-async function nearby(point: string, interest: string) {
-  const params = new URLSearchParams({
-    action: "query",
-    generator: "geosearch",
-    ggscoord: point.replace(",", "|"),
-    ggsradius: "10000",
-    ggslimit: "500",
-    prop: "coordinates|description|info",
-    colimit: "max",
-    format: "json",
-    formatversion: "2",
-  });
-  const data = await json("https://en.wikipedia.org/w/api.php?" + params, {
-    next: { revalidate: 86400 },
-  });
-  if (data.error) throw Error();
-  const articles: Article[] = data.query?.pages ?? [];
-  const terms = interest
-    .toLowerCase()
-    .split(/\s+/)
-    .filter((t) => t.length > 2)
-    .map((t) => t.replace(/s$/, ""));
-  const spots = articles
-    .flatMap(({ title, description = "", coordinates, length, pageid }) => {
-      const pos = coordinates?.[0],
-        text = title + " " + description;
-      if (
-        !pos ||
-        !sight.test(text) ||
-        /\b(station|hospital|school|university|college|airport|constituency|company|demolished)\b/i.test(
-          text,
-        )
-      )
-        return [];
-      const matches = terms.filter((t) =>
-        text.toLowerCase().includes(t),
-      ).length;
-      return [
-        {
-          name: title,
-          description,
-          id: pageid,
-          lat: pos.lat,
-          lon: pos.lon,
-          score: matches * 1e6 + length,
-        },
-      ];
-    })
-    .sort((a, b) => b.score - a.score)
-    .slice(0, interest ? 30 : 150);
+async function nearby(
+  point: string,
+  interest: string,
+  destination: string,
+  radius: number,
+) {
+  const { spots: all, partial } = await discover(
+    json,
+    point,
+    destination,
+    radius,
+    interest,
+  );
+  const spots = interest ? all.slice(0, 30) : all;
   const key = process.env.NVIDIA_API_KEY;
   if (key && interest && spots.length > 1) {
     try {
@@ -106,16 +64,17 @@ async function nearby(point: string, interest: string) {
         !ordered.includes(undefined) &&
         new Set(ordered).size === spots.length
       )
-        return { spots: ordered, ranking: "NVIDIA Nemotron" };
+        return { partial, spots: ordered, ranking: "NVIDIA Nemotron" };
     } catch {
       /* Keep the local ordering if inference fails. */
     }
     return {
-      spots: spots.slice(0, 30),
+      partial,
+      spots,
       ranking: "Local ranking · NVIDIA unavailable",
     };
   }
-  return { spots, ranking: "Local ranking" };
+  return { partial, spots, ranking: "Local ranking" };
 }
 function point(value: string) {
   const [lat, lon] = value.split(",").map(Number);
@@ -133,6 +92,7 @@ type Feature = {
 type City = {
   name: string;
   admin1?: string;
+  feature_code?: string;
   country?: string;
   latitude: number;
   longitude: number;
@@ -151,6 +111,7 @@ async function locations(q: string) {
   ).catch(() => null);
   const cities = ((data?.results ?? []) as City[])
     .map((c) => ({
+      regional: /^(ADM[12]|PCL.*|RGN)$/.test(c.feature_code || ""),
       lat: c.latitude,
       lon: c.longitude,
       name: label(c.name, c.admin1, c.country),
@@ -169,6 +130,15 @@ async function locations(q: string) {
   }
 }
 async function photon(query: string) {
+  const regions = new Set([
+    "state",
+    "country",
+    "region",
+    "county",
+    "province",
+    "district",
+    "island",
+  ]);
   const { features } = await json(
     "https://photon.komoot.io/api/?limit=6&q=" + query,
     { signal: AbortSignal.timeout(5500), next: { revalidate: 86400 } },
@@ -180,7 +150,12 @@ async function photon(query: string) {
         geometry: {
           coordinates: [lon, lat],
         },
-      }) => ({ lat, lon, name: label(s.name, s.city, s.state, s.country) }),
+      }) => ({
+        lat,
+        lon,
+        regional: regions.has(s.type) || regions.has(s.osm_value),
+        name: label(s.name, s.city, s.state, s.country),
+      }),
     )
     .filter(
       (p, i, list) =>
@@ -242,7 +217,17 @@ export async function GET(request: Request) {
     }
     if (point(to) && !from && interest.length <= 180) {
       error = "Nearby sights could not be loaded. Try again shortly.";
-      return reply(await nearby(to, interest));
+      const radius = Number(p.get("radius") || 30);
+      if (![10, 30, 80].includes(radius))
+        return reply({ error: "Invalid radius" }, 400);
+      return reply(
+        await nearby(
+          to,
+          interest,
+          (p.get("destination") || "").slice(0, 120),
+          radius,
+        ),
+      );
     }
     if (point(to) && point(from) && from !== to) {
       error =

@@ -70,8 +70,14 @@ The transit and driving links open Google Maps. Bus and car costs use editable
 sample rates and assume four travellers per car. Check current fares and service
 before relying on the comparison.
 
-Nearby sights come from English Wikipedia geosearch. Local ordering uses
-keyword matches and article length as a rough proxy for prominence. To enable
+Sights combine English Wikipedia geosearch, links from tourism articles and
+OpenStreetMap features via Overpass. Cities default to 30 km and regional
+matches to 80 km. Select 10, 30 or 80 km to change the straight-line radius.
+These circles can cross administrative borders. Source coverage varies.
+Local ranking uses guide mentions, article size, map tags, proximity and
+category variety. The Goa beach fallback uses coordinates from
+[OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+under ODbL with feature links in the results. To enable
 preference ranking, set `NVIDIA_API_KEY` in `frontend/.env.local` and restart
 Next.js. For deployment, set it in the frontend service environment.
 Submitting interests sends those preferences and candidate titles and descriptions

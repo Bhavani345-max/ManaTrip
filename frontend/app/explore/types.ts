@@ -2,7 +2,9 @@
   lat: number;
   lon: number;
   name: string;
-  id?: number;
+  regional?: boolean;
+  group?: string;
+  source?: string;
   description?: string;
 };
 export type Road = { km: number; minutes: number; line: [number, number][] };
